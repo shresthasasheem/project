@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VidyaSetu AI | QP Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --bg: #f5f3ff; 
+            --text: #2e1065; 
+            --accent: #7c3aed; 
+            --accent-light: #a78bfa;
+            --success: #10b981; 
+            --panel: #ffffff; 
+            --border: #ddd6fe;
+            --panel-inner: #fafafa;
+            --input-bg: #ffffff;
+            --label-color: #6b7280;
+        }
+
+        [data-theme="dark"] {
+            --bg: #0f172a;
+            --text: #f1f5f9;
+            --accent: #a78bfa;
+            --accent-light: #7c3aed;
+            --success: #10b981;
+            --panel: #1e293b;
+            --border: #334155;
+            --panel-inner: #1e293b;
+            --input-bg: #0f172a;
+            --label-color: #94a3b8;
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: var(--bg); 
+            color: var(--text); 
+            padding: 40px 20px; 
+            margin: 0; 
+            min-height: 100vh;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .container { 
+            max-width: 1000px; 
+            margin: auto; 
+            background: var(--panel); 
+            padding: 40px; 
+            border-radius: 24px; 
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1); 
+            position: relative;
+        }
+
+        .logo-top-right {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            height: 60px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .theme-switch {
+            position: absolute;
+            top: 95px; 
+            right: 25px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.8rem;
+            transition: opacity 0.2s;
+            z-index: 10;
+        }
+
+        .lang-switch {
+            position: absolute;
+            top: 135px;
+            right: 25px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.8rem;
+            transition: opacity 0.2s;
+            z-index: 10;
+        }
+
+        .lang-switch:hover, .theme-switch:hover { opacity: 0.85; }
+
+        h2 { 
+            font-weight: 800; 
+            color: var(--text); 
+            margin-top: 0; 
+            margin-bottom: 30px; 
+            font-size: 1.75rem;
+            letter-spacing: -0.025em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        h2::before {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 32px;
+            background: var(--accent);
+            border-radius: 4px;
+        }
+
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+
+        .panel { 
+            background: var(--panel-inner);
+            border: 1px solid var(--border); 
+            padding: 24px; 
+            border-radius: 16px; 
+            display: flex; 
+            flex-direction: column; 
+        }
+
+        label { 
+            display: block; 
+            font-weight: 600; 
+            margin-bottom: 8px; 
+            font-size: 0.8rem; 
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--label-color);
+        }
+
+        select, input { 
+            width: 100%; 
+            padding: 12px; 
+            margin-bottom: 20px; 
+            border: 1px solid var(--border); 
+            border-radius: 10px; 
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            outline: none;
+            background: var(--input-bg);
+            color: var(--text);
+        }
+
+        select:focus, input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+        }
+
+        .uploader-container { margin-bottom: 15px; }
+        .btn-upload {
+            width: 100%;
+            padding: 14px;
+            background: var(--input-bg);
+            border: 2px dashed var(--border);
+            color: var(--accent);
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-upload:hover { background: var(--bg); border-color: var(--accent); }
+        .upload-status {
+            display: none;
+            background: var(--success);
+            color: white;
+            padding: 10px 14px;
+            border-radius: 12px;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.85rem;
+        }
+        .upload-status.show { display: flex; }
+        .remove-file {
+            background: rgba(255,255,255,0.25);
+            border: none;
+            color: white;
+            cursor: pointer;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .topic-container { 
+            margin-top: 10px; 
+            background: var(--input-bg); 
+            padding: 10px; 
+            border-radius: 12px; 
+            height: 250px; 
+            overflow-y: auto; 
+            border: 1px solid var(--border); 
+        }
+
+        .topic-item { 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            padding: 8px 12px;
+            margin-bottom: 4px; 
+            font-size: 0.9rem; 
+            cursor: pointer; 
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .topic-item:hover { background: var(--bg); }
+
+        .topic-item input[type="checkbox"] { 
+            width: 18px; 
+            height: 18px; 
+            margin-bottom: 0; 
+            accent-color: var(--accent);
+        }
+
+        .select-all-box { 
+            border-bottom: 2px solid var(--border); 
+            margin-bottom: 10px; 
+            padding-bottom: 12px; 
+            font-weight: 700; 
+            color: var(--accent); 
+        }
+
+        .no-topics-msg {
+            color: var(--label-color);
+            font-size: 0.85rem;
+            padding: 12px;
+            text-align: center;
+            font-style: italic;
+        }
+
+        #customSection { 
+            display: none; 
+            margin-top: 20px; 
+            padding: 24px; 
+            background: var(--panel-inner); 
+            border-radius: 16px; 
+            grid-column: span 2; 
+            border: 2px dashed var(--border); 
+        }
+
+        .slider-group { display: flex; align-items: center; gap: 20px; margin-bottom: 16px; }
+        .slider-group label { width: 180px; margin-bottom: 0; color: var(--text); text-transform: none; font-size: 0.9rem;}
+        
+        input[type="range"] {
+            accent-color: var(--accent);
+            height: 6px;
+            background: var(--border);
+        }
+
+        .count-badge { 
+            font-weight: 800; 
+            color: var(--accent); 
+            background: var(--bg);
+            padding: 4px 12px;
+            border-radius: 20px;
+            min-width: 25px; 
+            text-align: center; 
+        }
+
+        .format-selection { 
+            display: flex; 
+            gap: 20px; 
+            margin-bottom: 20px; 
+            padding: 12px; 
+            background: var(--input-bg); 
+            border-radius: 10px; 
+            border: 1px solid var(--border); 
+        }
+
+        .format-item { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 500;}
+        .format-item input { width: auto; margin-bottom: 0; accent-color: var(--accent); }
+
+        .btn { 
+            width: 100%; 
+            padding: 16px; 
+            background: var(--accent); 
+            color: white; 
+            border: none; 
+            border-radius: 12px; 
+            font-weight: 700; 
+            cursor: pointer; 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+            font-size: 0.95rem; 
+            text-transform: uppercase; 
+            letter-spacing: 0.05em; 
+        }
+
+        .btn:hover { 
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-ans { 
+            background: var(--success); 
+            margin-top: 15px; 
+            display: none; 
+            max-width: 400px;
+        }
+
+        .btn:disabled { 
+            background: #94a3b8; 
+            cursor: not-allowed; 
+            transform: none;
+            box-shadow: none;
+        }
+        
+        #status { 
+            margin-top: 30px; 
+            text-align: center; 
+            font-weight: 600; 
+            min-height: 24px; 
+            color: var(--accent);
+        }
+
+        @media (max-width: 600px) {
+            .logo-top-right { height: 40px; top: 15px; right: 15px; }
+            .theme-switch { top: 65px; right: 15px; }
+            .lang-switch { top: 105px; right: 15px; }
+            .grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body data-theme="light">
+
+<div class="container">
+    <img src="{{ url_for('static', filename='images/logo.png') }}" class="logo-top-right">
+    
+    <button class="theme-switch" id="themeToggle">🌙 Dark Mode</button>
+    <button class="lang-switch" id="langToggle">🇳🇵 नेपाली</button>
+    <h2 id="appTitle">VidyaSetu AI</h2>
+
+    <div class="grid">
+        <div class="panel">
+            <label data-i18n="subject">Subject</label>
+            <select id="subject" onchange="updateUI()">
+                <option value="science">Science & Technology</option>
+                <option value="maths">Mathematics</option>
+                <option value="samajik">Social Studies</option>
+                <option value="nepali">Nepali</option>
+                <option value="english">English</option>
+                <option value="phe">PHE</option>
+                <option value="computer">Computer Science</option>
+            </select>
+
+            <label data-i18n="paperStandard">Paper Standard</label>
+            <select id="format" onchange="updateUI()">
+                <option value="CDC" data-i18n-opt="cdcOption">Official CDC Specification Grid</option>
+                <option value="Custom" data-i18n-opt="customOption">Custom Marks Distribution</option>
+            </select>
+
+            <label data-i18n="gradeDifficulty">Grade & Difficulty</label>
+            <div style="display:flex; gap:10px;">
+                <select id="grade" onchange="updateUI()">
+                    <option value="6">6</option>
+                    <option value="7" selected>7</option>
+                    <option value="8">8</option>
+                </select>
+                <select id="difficulty">
+                    <option value="Easy" data-i18n-opt="easy">Easy</option>
+                    <option value="Medium" selected data-i18n-opt="medium">Medium</option>
+                    <option value="Hard" data-i18n-opt="hard">Hard</option>
+                </select>
+            </div>
+
+            <label data-i18n="fullPassMarks">Full Marks / Pass Marks</label>
+            <div style="display:flex; gap:10px;">
+                <input type="number" id="fm" value="50" readonly>
+                <input type="number" id="pm" value="18" readonly>
+            </div>
+
+            <label data-i18n="exportFormat">Export Format</label>
+            <div class="format-selection" id="exportFormats">
+                <label class="format-item"><input type="checkbox" value="pdf" checked> PDF</label>
+                <label class="format-item"><input type="checkbox" value="docx"> DOCX</label>
+            </div>
+        </div>
+
+        <div class="panel">
+            <label data-i18n="contentSource">Content Source</label>
+            <div class="uploader-container">
+                <button class="btn-upload" id="triggerUpload">
+                    <span class="icon">📄</span> <span data-i18n="uploadBtn">Upload textbook pdf</span>
+                </button>
+                <input type="file" id="pdfInput" accept=".pdf" style="display: none;">
+                
+                <div id="uploadStatus" class="upload-status">
+                    <div style="display: flex; flex-direction: column; overflow: hidden;">
+                        <span id="upFileName" style="font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></span>
+                        <small id="upFileSize" style="opacity: 0.9;"></small>
+                    </div>
+                    <button class="remove-file" id="removeFile">&times;</button>
+                </div>
+            </div>
+
+            <label id="topicLabel" data-i18n="selectTopics">Select Topics</label>
+            <div class="topic-container">
+                <label class="topic-item select-all-box">
+                    <input type="checkbox" id="selectAll" onclick="toggleAllTopics(this)"> <span data-i18n="selectAll">Select All Chapters</span>
+                </label>
+                <div id="topicList"></div>
+            </div>
+            
+            <div class="button-group" style="margin-top: 20px;">
+                <button class="btn" id="genBtn" onclick="generate('paper')"><span data-i18n="generateBtn">Generate Question Paper</span></button>
+            </div>
+        </div>
+
+        <div id="customSection">
+            <p style="margin-top: 0; font-weight: 700; color: var(--accent); margin-bottom: 20px;" data-i18n="customConfig">Manual Question Configuration</p>
+            <div class="slider-group">
+                <label data-i18n="mcqLabel">MCQs (1 Mark):</label>
+                <input type="range" id="mcq" min="0" max="20" value="10" oninput="updateCounts()">
+                <span class="count-badge" id="v1">10</span>
+            </div>
+            <div class="slider-group">
+                <label data-i18n="vsqLabel">Very Short (1 Mark):</label>
+                <input type="range" id="vsq" min="0" max="20" value="8" oninput="updateCounts()">
+                <span class="count-badge" id="v2">8</span>
+            </div>
+            <div class="slider-group">
+                <label data-i18n="sqLabel">Short (2 Marks):</label>
+                <input type="range" id="sq" min="0" max="15" value="8" oninput="updateCounts()">
+                <span class="count-badge" id="v3">8</span>
+            </div>
+            <div class="slider-group">
+                <label data-i18n="lqLabel">Long (4 Marks):</label>
+                <input type="range" id="lq" min="0" max="10" value="4" oninput="updateCounts()">
+                <span class="count-badge" id="v4">4</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="status"></div>
+    <div style="text-align: center;">
+        <button class="btn btn-ans" id="ansBtn" onclick="generate('key')"><span data-i18n="answerKeyBtn">Generate Answer Key</span></button>
+    </div>
+</div>
+
+<script>
+    const WEIGHTS = { mcq: 1, vsq: 1, sq: 2, lq: 4 };
+    let uploadedPdfFile = null;
+
+    // ── Language strings ──────────────────────────────────────────────────────
+    const translations = {
+        en: {
+            appTitle: "VidyaSetu AI",
+            subject: "Subject",
+            paperStandard: "Paper Standard",
+            gradeDifficulty: "Grade & Difficulty",
+            fullPassMarks: "Full Marks / Pass Marks",
+            exportFormat: "Export Format",
+            contentSource: "Content Source",
+            uploadBtn: "Upload textbook pdf",
+            selectTopics: "Select Topics",
+            selectAll: "Select All Chapters",
+            generateBtn: "Generate Question Paper",
+            customConfig: "Manual Question Configuration",
+            mcqLabel: "MCQs (1 Mark):",
+            vsqLabel: "Very Short (1 Mark):",
+            sqLabel: "Short (2 Marks):",
+            lqLabel: "Long (4 Marks):",
+            answerKeyBtn: "Generate Answer Key",
+            cdcOption: "Official CDC Specification Grid",
+            customOption: "Custom Marks Distribution",
+            easy: "Easy",
+            medium: "Medium",
+            hard: "Hard",
+            langToggleBtn: "🇳🇵 नेपाली",
+            themeDark: "🌙 Dark Mode",
+            themeLight: "☀️ Light Mode",
+            generatingPaper: "Question Paper",
+            generatingKey: "Answer Key",
+            loadingTopics: "Loading topics...",
+            noTopics: "No topics available for Grade {grade} {subject}.",
+            alertTopics: "Please select topics or upload a PDF textbook.",
+            alertFormat: "Please select an export format (PDF/DOCX).",
+            generating: "⏳ Generating {type}... Please wait.",
+            ready: "✅ {type} Ready! Click to Download",
+            errorServer: "❌ Error: ",
+            errorConnect: "❌ Error connecting to server."
+        },
+        ne: {
+            appTitle: "विद्यासेतु AI",
+            subject: "विषय",
+            paperStandard: "प्रश्नपत्र मानक",
+            gradeDifficulty: "कक्षा र कठिनाई",
+            fullPassMarks: "पूर्णाङ्क / उत्तीर्णाङ्क",
+            exportFormat: "निर्यात ढाँचा",
+            contentSource: "सामग्री स्रोत",
+            uploadBtn: "पाठ्यपुस्तक PDF अपलोड गर्नुहोस्",
+            selectTopics: "विषयवस्तु छान्नुहोस्",
+            selectAll: "सबै अध्याय छान्नुहोस्",
+            generateBtn: "प्रश्नपत्र बनाउनुहोस्",
+            customConfig: "प्रश्न म्यानुअल कन्फिगरेसन",
+            mcqLabel: "बहुवैकल्पिक (१ अङ्क):",
+            vsqLabel: "अति छोटो (१ अङ्क):",
+            sqLabel: "छोटो (२ अङ्क):",
+            lqLabel: "लामो (४ अङ्क):",
+            answerKeyBtn: "उत्तर कुञ्जी बनाउनुहोस्",
+            cdcOption: "आधिकारिक पाठ्यक्रम विकास केन्द्र ग्रिड",
+            customOption: "अनुकूलित अङ्क वितरण",
+            easy: "सजिलो",
+            medium: "मध्यम",
+            hard: "कठिन",
+            langToggleBtn: "🇬🇧 English",
+            themeDark: "🌙 अँध्यारो मोड",
+            themeLight: "☀️ उज्यालो मोड",
+            generatingPaper: "प्रश्नपत्र",
+            generatingKey: "उत्तर कुञ्जी",
+            loadingTopics: "विषयवस्तु लोड हुँदैछ...",
+            noTopics: "कक्षा {grade} {subject} को लागि विषयवस्तु उपलब्ध छैन।",
+            alertTopics: "कृपया विषयवस्तु छान्नुहोस् वा PDF पाठ्यपुस्तक अपलोड गर्नुहोस्।",
+            alertFormat: "कृपया निर्यात ढाँचा (PDF/DOCX) छान्नुहोस्।",
+            generating: "⏳ {type} बनाउँदैछ... कृपया प्रतीक्षा गर्नुहोस्।",
+            ready: "✅ {type} तयार छ! डाउनलोड गर्न क्लिक गर्नुहोस्",
+            errorServer: "❌ त्रुटि: ",
+            errorConnect: "❌ सर्भरसँग जडान गर्न त्रुटि भयो।"
+        }
+    };
+
+    let currentLang = 'en';
+
+    function t(key, vars = {}) {
+        let str = (translations[currentLang] || translations.en)[key] || key;
+        for (const [k, v] of Object.entries(vars)) {
+            str = str.replace(`{${k}}`, v);
+        }
+        return str;
+    }
+
+    function applyTranslations() {
+        // Title
+        document.getElementById('appTitle').textContent = t('appTitle');
+
+        // All data-i18n elements (labels, spans, p)
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            el.textContent = t(key);
+        });
+
+        // Theme button text
+        const isDark = document.body.getAttribute('data-theme') === 'dark';
+        document.getElementById('themeToggle').textContent = isDark ? t('themeLight') : t('themeDark');
+
+        // Lang toggle button
+        document.getElementById('langToggle').textContent = t('langToggleBtn');
+
+        // Select option text for format
+        document.querySelectorAll('[data-i18n-opt]').forEach(opt => {
+            const key = opt.getAttribute('data-i18n-opt');
+            opt.textContent = t(key);
+        });
+    }
+
+    // ── Language toggle ───────────────────────────────────────────────────────
+    document.getElementById('langToggle').addEventListener('click', () => {
+        currentLang = currentLang === 'en' ? 'ne' : 'en';
+        applyTranslations();
+    });
+
+    // Cache for loaded topics
+    const gradeData = {};
+
+    // Subjects that load topics from CSV files
+    const CSV_SUBJECTS = ['science', 'samajik'];
+
+    async function loadTopicsFromCSV(subject, grade) {
+        const key = `${subject}_${grade}`;
+        if (gradeData[key] !== undefined) return gradeData[key];
+        try {
+            const res = await fetch(`/static/topics/grade_${grade}_${subject}.csv`);
+            if (!res.ok) { gradeData[key] = []; return []; }
+            const text = await res.text();
+            const topics = text.split('\n')
+                .map(line => line.trim())
+                .filter(line => line.length > 0)
+                .slice(1)
+                .map(line => {
+                    const cols = [];
+                    let cur = '', inQuote = false;
+                    for (let i = 0; i < line.length; i++) {
+                        const ch = line[i];
+                        if (ch === '"') { inQuote = !inQuote; }
+                        else if (ch === ',' && !inQuote) { cols.push(cur); cur = ''; }
+                        else { cur += ch; }
+                    }
+                    cols.push(cur);
+
+                    const nepali = (cols[1] || '').trim();
+                    const english = (cols.length >= 3 ? cols[2] : '').trim();
+
+                    if (subject === 'samajik' && nepali && english) {
+                        return `${nepali} (${english})`;
+                    }
+                    return (english || nepali || '').trim();
+                })
+                .filter(line => line.length > 0);
+            gradeData[key] = topics;
+            return topics;
+        } catch (e) {
+            console.error("Error loading CSV:", e);
+            gradeData[key] = [];
+            return [];
+        }
+    }
+
+    const themeBtn = document.getElementById('themeToggle');
+    themeBtn.addEventListener('click', () => {
+        const body = document.body;
+        if (body.getAttribute('data-theme') === 'light') {
+            body.setAttribute('data-theme', 'dark');
+        } else {
+            body.setAttribute('data-theme', 'light');
+        }
+        applyTranslations(); // re-apply to update theme button text
+    });
+
+    const triggerUpload = document.getElementById('triggerUpload');
+    const pdfInput = document.getElementById('pdfInput');
+    const uploadStatus = document.getElementById('uploadStatus');
+    const upFileName = document.getElementById('upFileName');
+    const upFileSize = document.getElementById('upFileSize');
+    const removeFile = document.getElementById('removeFile');
+
+    triggerUpload.addEventListener('click', () => pdfInput.click());
+
+    pdfInput.addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (file && file.type === 'application/pdf') {
+            uploadedPdfFile = file;
+            upFileName.textContent = file.name;
+            upFileSize.textContent = (file.size / 1024).toFixed(1) + ' KB';
+            uploadStatus.classList.add('show');
+            triggerUpload.style.display = 'none';
+
+            const formData = new FormData();
+            formData.append('pdf_context', file);
+
+            try {
+                await fetch('/upload', { method: 'POST', body: formData });
+            } catch (err) {
+                console.error("Silent upload failed", err);
+            }
+        } else {
+            alert("Please select a valid PDF file.");
+        }
+    });
+
+    removeFile.addEventListener('click', () => {
+        uploadedPdfFile = null;
+        pdfInput.value = '';
+        uploadStatus.classList.remove('show');
+        triggerUpload.style.display = 'flex';
+    });
+
+    function updateCounts() {
+        document.getElementById('v1').innerText = document.getElementById('mcq').value;
+        document.getElementById('v2').innerText = document.getElementById('vsq').value;
+        document.getElementById('v3').innerText = document.getElementById('sq').value;
+        document.getElementById('v4').innerText = document.getElementById('lq').value;
+
+        const totalFM = (parseInt(document.getElementById('mcq').value) * WEIGHTS.mcq) +
+                        (parseInt(document.getElementById('vsq').value) * WEIGHTS.vsq) +
+                        (parseInt(document.getElementById('sq').value) * WEIGHTS.sq) +
+                        (parseInt(document.getElementById('lq').value) * WEIGHTS.lq);
+
+        document.getElementById('fm').value = totalFM;
+        document.getElementById('pm').value = Math.ceil(totalFM * 0.35);
+    }
+
+    function toggleAllTopics(source) {
+        const checkboxes = document.querySelectorAll('.topic-cb');
+        checkboxes.forEach(cb => cb.checked = source.checked);
+    }
+
+    async function updateUI() {
+        const grade = document.getElementById('grade').value;
+        const subject = document.getElementById('subject').value;
+        const format = document.getElementById('format').value;
+        const topicList = document.getElementById('topicList');
+
+        topicList.innerHTML = `<p class="no-topics-msg">${t('loadingTopics')}</p>`;
+
+        let topics = [];
+        if (CSV_SUBJECTS.includes(subject)) {
+            topics = await loadTopicsFromCSV(subject, grade);
+        }
+
+        topicList.innerHTML = '';
+        if (topics.length > 0) {
+            topics.forEach(topic => {
+                const label = document.createElement('label');
+                label.className = 'topic-item';
+                label.innerHTML = `<input type="checkbox" class="topic-cb" value="${topic}"> ${topic}`;
+                topicList.appendChild(label);
+            });
+        } else if (CSV_SUBJECTS.includes(subject)) {
+            topicList.innerHTML = `<p class="no-topics-msg">${t('noTopics', { grade, subject })}</p>`;
+        }
+
+        document.getElementById('selectAll').checked = false;
+
+        if (format === 'Custom') {
+            document.getElementById('customSection').style.display = 'block';
+            updateCounts();
+        } else {
+            document.getElementById('customSection').style.display = 'none';
+            document.getElementById('fm').value = 50;
+            document.getElementById('pm').value = 18;
+        }
+    }
+
+    async function generate(mode) {
+        const status = document.getElementById('status');
+        const genBtn = document.getElementById('genBtn');
+        const ansBtn = document.getElementById('ansBtn');
+        
+        const selectedTopics = Array.from(document.querySelectorAll('.topic-cb:checked')).map(cb => cb.value);
+        if (selectedTopics.length === 0 && !uploadedPdfFile) {
+            alert(t('alertTopics'));
+            return;
+        }
+
+        const exportFormats = Array.from(document.querySelectorAll('#exportFormats input:checked')).map(cb => cb.value);
+        if (exportFormats.length === 0) {
+            alert(t('alertFormat'));
+            return;
+        }
+
+        const typeLabel = mode === 'paper' ? t('generatingPaper') : t('generatingKey');
+        status.innerText = t('generating', { type: typeLabel });
+        genBtn.disabled = true;
+
+        const formData = new FormData();
+        formData.append('mode', mode);
+        formData.append('grade', document.getElementById('grade').value);
+        formData.append('subject', document.getElementById('subject').value);
+        formData.append('format', document.getElementById('format').value);
+        formData.append('fm', document.getElementById('fm').value);
+        formData.append('pm', document.getElementById('pm').value);
+        formData.append('difficulty', document.getElementById('difficulty').value);
+        formData.append('topics', JSON.stringify(selectedTopics));
+        formData.append('export_formats', JSON.stringify(exportFormats));
+        formData.append('mcq', document.getElementById('mcq').value);
+        formData.append('vsq', document.getElementById('vsq').value);
+        formData.append('sq', document.getElementById('sq').value);
+        formData.append('lq', document.getElementById('lq').value);
+        
+        if (uploadedPdfFile) {
+            formData.append('pdf_context', uploadedPdfFile);
+        }
+
+        try {
+            const res = await fetch('/generate', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (!res.ok) throw new Error("Server error");
+            const result = await res.json();
+            
+            if (result.success) {
+                status.innerHTML = `<a href="${result.file_url}" target="_blank" style="color: var(--success); text-decoration: none; font-size: 1.1rem;">${t('ready', { type: typeLabel })}</a>`;
+                if (mode === 'paper') ansBtn.style.display = "inline-block";
+            } else {
+                status.innerText = t('errorServer') + result.error;
+                status.style.color = "#ef4444";
+            }
+        } catch (err) {
+            status.innerText = t('errorConnect');
+            status.style.color = "#ef4444";
+        } finally {
+            genBtn.disabled = false;
+        }
+    }
+
+    window.onload = () => {
+        updateUI();
+        applyTranslations();
+    };
+</script>
+</body>
+</html>
